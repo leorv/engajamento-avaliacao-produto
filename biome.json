@@ -1,0 +1,21 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!**/.agents",
+      "!!**/.next",
+      "!next-env.d.ts",
+      "!package-lock.json",
+      "!docs",
+      "!specs"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  }
+}

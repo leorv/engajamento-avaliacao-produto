@@ -1,0 +1,21 @@
+# Dependências e arquivos gerados
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+
+# Configuração e credenciais locais
+.env*
+!.env.example
+.aws/
+.codex/
+supabase/.temp/
+
+# Logs e arquivos do sistema
+*.log
+.DS_Store
