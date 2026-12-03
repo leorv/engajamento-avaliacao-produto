@@ -50,6 +50,28 @@ export async function createAccountSession(
   return { token, expiresAt };
 }
 
+export async function endCurrentAccountSession() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(accountSessionCookie)?.value;
+
+  if (token && tokenFormat.test(token)) {
+    const supabase = createSupabaseServerClient();
+    const { error } = await supabase
+      .from("account_sessions")
+      .delete()
+      .eq("token_hash", hashToken(token));
+
+    if (error) {
+      console.error("Falha ao encerrar sessão no Supabase.", {
+        code: error.code,
+      });
+      throw new Error("Falha ao encerrar sessão.");
+    }
+  }
+
+  cookieStore.delete(accountSessionCookie);
+}
+
 export const getCurrentAccount = cache(
   async (): Promise<CurrentAccount | null> => {
     const token = (await cookies()).get(accountSessionCookie)?.value;
