@@ -5,12 +5,13 @@ import {
   QueryClientProvider,
   useInfiniteQuery,
 } from "@tanstack/react-query";
-import { PackageOpen } from "lucide-react";
+import { ChevronRight, PackageOpen } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "./product-image";
+import { ProductPrice } from "./product-price";
 import type { Product, ProductPage } from "./types";
 
 async function fetchProductPage(cursor: string | null, signal: AbortSignal) {
@@ -118,29 +119,45 @@ function CatalogGrid({ initialPage }: { initialPage?: ProductPage }) {
 
   return (
     <>
-      <ul className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
         {products.map((product, index) => (
-          <li key={product.id} className="min-w-0 border-b border-border pb-5">
-            <ProductImage
-              src={product.imageUrl}
-              alt=""
-              eager={index === 0}
-              className="rounded-lg"
-            />
-            <h2 className="mt-4 font-[family-name:var(--font-display,'Bricolage_Grotesque_Variable')] text-2xl leading-tight font-semibold tracking-tight wrap-anywhere">
-              <Link
-                href={`/products/${product.id}`}
-                prefetch={false}
-                className="rounded text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-              >
-                {product.name}
-              </Link>
-            </h2>
-            {product.description && (
-              <p className="mt-2 line-clamp-3 max-w-prose text-sm leading-relaxed wrap-anywhere text-muted-foreground">
-                {product.description}
-              </p>
-            )}
+          <li key={product.id} className="min-w-0">
+            <Link
+              href={`/products/${product.id}`}
+              prefetch={false}
+              aria-describedby={
+                typeof product.price === "number"
+                  ? `catalog-price-${product.id}`
+                  : undefined
+              }
+              aria-labelledby={`catalog-product-${product.id}`}
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card hover:border-primary/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              <ProductImage src={product.imageUrl} alt="" eager={index === 0} />
+              <div className="flex flex-1 flex-col border-t border-border px-5 py-4">
+                <h2
+                  className="line-clamp-2 font-(family-name:--font-display) text-xl leading-tight font-semibold tracking-tight wrap-anywhere group-hover:text-primary"
+                  id={`catalog-product-${product.id}`}
+                >
+                  {product.name}
+                </h2>
+                {product.description && (
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed wrap-anywhere text-muted-foreground">
+                    {product.description}
+                  </p>
+                )}
+                <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                  <ProductPrice
+                    price={product.price}
+                    className="text-lg font-bold text-primary tabular-nums"
+                    id={`catalog-price-${product.id}`}
+                  />
+                  <span className="ml-auto grid size-9 place-items-center rounded-full bg-muted text-primary group-hover:bg-primary group-hover:text-primary-foreground">
+                    <ChevronRight aria-hidden="true" size={18} />
+                  </span>
+                </div>
+              </div>
+            </Link>
           </li>
         ))}
       </ul>

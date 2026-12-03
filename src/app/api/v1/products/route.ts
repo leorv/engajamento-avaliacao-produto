@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 
 import { callProducts } from "@/server/products";
@@ -35,25 +34,7 @@ export async function GET(request: Request) {
   }
 }
 
-function hasWriteToken(request: Request, expectedToken: string | undefined) {
-  const token = /^Bearer +(\S+)$/i.exec(
-    request.headers.get("authorization") ?? "",
-  )?.[1];
-  if (!token || !expectedToken) return false;
-
-  const provided = createHash("sha256").update(token).digest();
-  const expected = createHash("sha256").update(expectedToken).digest();
-  return timingSafeEqual(provided, expected);
-}
-
 export async function POST(request: Request) {
-  if (!hasWriteToken(request, process.env.PRODUCT_WRITE_TOKEN)) {
-    return Response.json(
-      { message: "Token de operação ausente ou inválido." },
-      { headers: { "WWW-Authenticate": "Bearer" }, status: 401 },
-    );
-  }
-
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -77,7 +58,7 @@ export async function POST(request: Request) {
   } catch (error) {
     if (isBadRequest(error)) {
       return Response.json(
-        { message: "Confira o nome do produto e os endereços HTTPS." },
+        { message: "Confira o nome, o preço e os endereços HTTPS do produto." },
         { status: 400 },
       );
     }

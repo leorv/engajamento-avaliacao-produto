@@ -1,12 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Star } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { type FeedbackInput, feedbackSchema } from "./schema";
 
 const scores = [1, 2, 3, 4, 5] as const;
@@ -90,32 +92,56 @@ export function FeedbackForm({ productId }: { productId: string }) {
         className="min-w-0"
         disabled={isSubmitting}
       >
-        <legend className="mb-2 text-sm font-semibold">Nota</legend>
+        <legend className="mb-2 text-sm font-semibold">Sua nota</legend>
         <Controller
           control={control}
           name="score"
           render={({ field }) => (
-            <div className="grid max-w-72 grid-cols-5 gap-2">
-              {scores.map((score) => (
-                <label key={score}>
-                  <input
-                    aria-invalid={Boolean(errors.score)}
-                    aria-label={`${score} de 5`}
-                    checked={field.value === score}
-                    className="peer sr-only"
-                    name={field.name}
-                    onBlur={field.onBlur}
-                    onChange={() => field.onChange(score)}
-                    ref={score === scores[0] ? field.ref : undefined}
-                    type="radio"
-                    value={score}
-                  />
-                  <span className="grid min-h-12 cursor-pointer place-items-center rounded-md border border-input text-base font-semibold hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-65">
-                    {score}
-                  </span>
-                </label>
-              ))}
-            </div>
+            <>
+              <div className="grid max-w-72 grid-cols-5 gap-1.5">
+                {scores.map((score) => (
+                  <label key={score}>
+                    <input
+                      aria-invalid={Boolean(errors.score)}
+                      aria-label={
+                        score === 1 ? "1 estrela" : `${score} estrelas`
+                      }
+                      checked={field.value === score}
+                      className="peer sr-only"
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      onChange={() => field.onChange(score)}
+                      ref={score === scores[0] ? field.ref : undefined}
+                      type="radio"
+                      value={score}
+                    />
+                    <span
+                      className={cn(
+                        "grid min-h-12 cursor-pointer place-items-center rounded-lg border border-input text-muted-foreground hover:border-rating hover:text-rating peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-60",
+                        score <= field.value &&
+                          "border-rating/25 bg-rating-surface text-rating",
+                      )}
+                    >
+                      <Star
+                        aria-hidden="true"
+                        className={
+                          score <= field.value ? "fill-current" : undefined
+                        }
+                        size={22}
+                        strokeWidth={1.6}
+                      />
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {!errors.score && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {field.value
+                    ? `${field.value} de 5`
+                    : "Selecione de 1 a 5 estrelas."}
+                </p>
+              )}
+            </>
           )}
         />
         {errors.score && (
@@ -177,7 +203,10 @@ export function FeedbackForm({ productId }: { productId: string }) {
       <Button disabled={isSubmitting || sessionExpired} type="submit">
         {isSubmitting ? "Publicando…" : "Publicar avaliação"}
       </Button>
-      <p className="text-sm font-semibold text-primary" role="status">
+      <p
+        className="text-sm font-semibold text-primary empty:hidden"
+        role="status"
+      >
         {published ? "Avaliação publicada." : null}
       </p>
     </form>

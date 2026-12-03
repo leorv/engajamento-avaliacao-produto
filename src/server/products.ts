@@ -10,11 +10,13 @@ import {
 import { createSupabaseServerClient } from "@/server/supabase";
 import { t } from "@/server/trpc";
 
-const productColumns = "id,name,description,image_url,external_link,created_at";
+const productColumns =
+  "id,name,price,description,image_url,external_link,created_at";
 
 type ProductRow = {
   id: string;
   name: string;
+  price: number | null;
   description: string | null;
   image_url: string;
   external_link: string;
@@ -25,6 +27,7 @@ function toProduct(row: ProductRow): Product {
   return {
     id: row.id,
     name: row.name,
+    price: row.price,
     description: row.description,
     imageUrl: row.image_url,
     externalLink: row.external_link,
@@ -71,10 +74,14 @@ const httpsUrl = z
   .transform((url) => url.href);
 
 const createProductSchema = z.strictObject({
-  name: z.string().trim().min(1).max(150),
-  description: z.string().trim().max(2000).optional(),
-  externalLink: httpsUrl,
-  imageUrl: httpsUrl,
+  name: z.string().trim().min(1).max(500),
+  price: z
+    .union([z.number(), z.string().trim()])
+    .transform(String)
+    .pipe(z.string().regex(/^\d{1,10}(?:[.,]\d{1,2})?$/))
+    .transform((price) => price.replace(",", ".")),
+  image: httpsUrl,
+  url: httpsUrl,
 });
 
 const productsRouter = t.router({
@@ -122,9 +129,9 @@ const productsRouter = t.router({
         .insert({
           id: nanoid(),
           name: input.name,
-          description: input.description || null,
-          image_url: input.imageUrl,
-          external_link: input.externalLink,
+          price: input.price,
+          image_url: input.image,
+          external_link: input.url,
         })
         .select(productColumns)
         .single();

@@ -15,7 +15,7 @@ export default async function PlatformLayout({
   const account = await getCurrentAccount();
 
   return (
-    <div className="min-h-dvh font-['DM_Sans_Variable',system-ui,sans-serif]">
+    <div className="min-h-dvh bg-catalog-surface [--font-display:'Bricolage_Grotesque_Variable'] font-['DM_Sans_Variable',system-ui,sans-serif]">
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-3.5 sm:px-8 lg:px-12">
           <ProductBrand />

@@ -17,10 +17,15 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-5 pt-9 pb-16 sm:px-8 sm:pt-12 lg:px-12">
-      <h1 className="mb-6 font-[family-name:var(--font-display,'Bricolage_Grotesque_Variable')] text-5xl leading-none font-semibold tracking-[-0.05em] sm:mb-9 sm:text-6xl lg:text-7xl">
-        Produtos
-      </h1>
+    <main className="mx-auto w-full max-w-7xl px-5 py-9 sm:px-8 sm:py-12 lg:px-12">
+      <header className="mb-6 border-b border-border pb-5 sm:mb-8 sm:pb-6">
+        <h1 className="font-(family-name:--font-display) text-4xl leading-none font-semibold tracking-[-0.045em] sm:text-6xl">
+          Produtos
+        </h1>
+        <p className="mt-3 text-muted-foreground sm:text-lg">
+          Explore o catálogo e veja as avaliações de cada produto.
+        </p>
+      </header>
       <ProductCatalog initialPage={initialPage} />
     </main>
   );
