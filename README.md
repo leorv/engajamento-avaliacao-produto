@@ -82,6 +82,4 @@ curl http://localhost:3000/api/v1/products \
 
 ## Resumo de avaliações por IA
 
-Configure a API Key no modelo no ambiente do servidor para ativar o resumo nas páginas de produto. O agente Mastra usa `gpt-6-luna` por padrão. Defina modelo para usar outro modelo disponível na API Responses, como `gpt-5.6-luna` ou `gpt-6.1-terra`.
-
 Na primeira visita com avaliações publicadas, o agente recebe as notas e os comentários públicos do produto, processados em lotes quando necessário. O resumo é reutilizado pelo cache do Next.js e recalculado quando o conteúdo das avaliações ou o modelo muda. Produtos sem avaliações dispensam a chamada à OpenAI. A chave fica no servidor.
