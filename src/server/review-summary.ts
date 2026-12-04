@@ -74,7 +74,7 @@ async function generateSummary(model: string, entries: string[]) {
 export async function getReviewSummary(productId: string, reviews: Review[]) {
   if (!process.env.OPENAI_API_KEY?.trim() || !reviews.length) return null;
 
-  const model = process.env.OPENAI_REVIEW_SUMMARY_MODEL?.trim() || "gpt-6-luna";
+  const model = process.env.OPENAI_REVIEW_SUMMARY_MODEL?.trim();
   const entries = reviews.map(({ score, comment }) =>
     JSON.stringify({ score, comment }),
   );
