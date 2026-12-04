@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleAlert, LoaderCircle } from "lucide-react";
+import { CircleAlert, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -12,6 +12,7 @@ import { type SignInInput, signInSchema } from "./schema";
 export function SignInForm() {
   const submitting = useRef(false);
   const [redirecting, setRedirecting] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const {
     register,
     handleSubmit,
@@ -61,7 +62,7 @@ export function SignInForm() {
       onSubmit={handleSubmit(submit)}
       className="space-y-5"
     >
-      <fieldset disabled={busy} className="min-w-0 space-y-4">
+      <fieldset disabled={busy} className="min-w-0 space-y-5">
         <div>
           <label
             className="mb-1.5 block text-sm font-semibold"
@@ -94,17 +95,35 @@ export function SignInForm() {
           >
             Senha
           </label>
-          <Input
-            id="sign-in-password"
-            type="password"
-            autoComplete="current-password"
-            required
-            aria-invalid={Boolean(errors.password)}
-            aria-describedby={
-              errors.password ? "sign-in-password-error" : undefined
-            }
-            {...register("password")}
-          />
+          <div className="relative">
+            <Input
+              id="sign-in-password"
+              type={passwordVisible ? "text" : "password"}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password ? "sign-in-password-error" : undefined
+              }
+              className="pr-14"
+              {...register("password")}
+            />
+            <button
+              aria-controls="sign-in-password"
+              aria-label={passwordVisible ? "Ocultar senha" : "Mostrar senha"}
+              className="absolute inset-y-0.5 right-0.5 grid w-11 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed"
+              onClick={() => setPasswordVisible((visible) => !visible)}
+              type="button"
+            >
+              {passwordVisible ? (
+                <EyeOff aria-hidden="true" size={19} />
+              ) : (
+                <Eye aria-hidden="true" size={19} />
+              )}
+            </button>
+          </div>
           {errors.password?.message && (
             <p
               id="sign-in-password-error"
